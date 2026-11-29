@@ -89,6 +89,25 @@ function weekGrid(currentWeek, selectedDate) {
   }).join('') + '</div>';
 }
 
+function dailyFlower(done, total) {
+  const progress = total ? done / total : 0;
+  const stage = !done ? 'seed' : done === total ? 'bloom' : done === 1 || progress < 0.5 ? 'sprout' : 'bud';
+
+  return `<div class="daily-flower" data-stage="${stage}" aria-hidden="true">
+    <span class="flower-soil"></span>
+    <span class="flower-seed"></span>
+    <span class="flower-growth">
+      <span class="flower-stem"></span>
+      <span class="flower-leaf"></span>
+      <span class="flower-leaf flower-leaf-right"></span>
+      <span class="flower-head">
+        <span class="flower-petals"></span>
+        <span class="flower-center"></span>
+      </span>
+    </span>
+  </div>`;
+}
+
 function render(focus) {
   now = new Date();
   const tab = ['week','garden'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
@@ -104,7 +123,7 @@ function render(focus) {
   if (tab === 'today') {
     const percent = data.total ? Math.round(data.done / data.total * 100) : 0;
     const message = !data.total ? 'Add a habit to begin.' : data.done === data.total ? 'Every habit checked off.' : data.done ? 'You’re making progress.' : 'Ready when you are.';
-    $('#content').innerHTML = '<div class="dashboard"><section><div class="section-head"><div><h2>Today’s habits</h2><p>Tap a habit to check it off.</p></div><span class="count">' + data.done + ' of ' + data.total + ' done</span></div>' + habitRows(now) + '</section><aside class="stack"><section class="panel progress-card"><div class="ring" style="--progress:' + percent + '%"><strong>' + percent + '%</strong></div><div><h3>Daily progress</h3><p>' + message + '</p></div></section><section class="panel"><h3>This week</h3><p>Choose a day to see its habits.</p>' + weekGrid(start(now),now) + '</section></aside></div>';
+    $('#content').innerHTML = '<div class="dashboard"><section><div class="section-head"><div><h2>Today’s habits</h2><p>Tap a habit to check it off.</p></div><span class="count">' + data.done + ' of ' + data.total + ' done</span></div>' + habitRows(now) + '</section><aside class="stack"><section class="panel progress-card"><div class="progress-copy"><h3>Daily progress</h3><strong class="progress-percentage">' + percent + '%</strong><p>' + message + '</p></div>' + dailyFlower(data.done, data.total) + '</section><section class="panel"><h3>This week</h3><p>Choose a day to see its habits.</p>' + weekGrid(start(now),now) + '</section></aside></div>';
   } else if (tab === 'week') {
     const end = shift(week,6);
     const range = format(week,{month:'short',day:'numeric'}) + ' – ' + format(end,{month:'short',day:'numeric',year:'numeric'});
