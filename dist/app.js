@@ -5,7 +5,7 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
   chart: '<path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
-  check: '<path d="m5 12 4 4L19 6"/>',
+  blossom: '<path fill="currentColor" stroke="none" d="M12 4a3.2 3.2 0 0 1 3.14 2.58 3.2 3.2 0 0 1 3.68 4.97 3.2 3.2 0 0 1-2.08 5.87 3.2 3.2 0 0 1-5.98 1.98 3.2 3.2 0 0 1-5.02-3.74 3.2 3.2 0 0 1-.04-6.24A3.2 3.2 0 0 1 12 4Z"/><circle cx="12" cy="12" r="2.4" fill="#28533a" stroke="none"/>',
   x: '<path d="m6 6 12 12M18 6 6 18"/>',
   edit: '<path d="m14 6 4 4M4 20l4-.8L20 7l-3-3L5 16z"/>',
   drop: '<path d="M12 3c-2 4-6 7-6 11a6 6 0 1 0 12 0c0-4-4-7-6-11Z"/>',
@@ -76,7 +76,7 @@ function habitRows(date) {
   return active.map(habit => {
     const complete = Boolean(habit.done[stamp]);
     const name = esc(habit.name);
-    return '<div class="habit"><button class="habit-main" data-toggle="' + habit.id + '" aria-pressed="' + complete + '"><span class="tile ' + habit.category + '">' + icon(habit.category) + '</span><span class="habit-text"><strong>' + name + '</strong>' + (habit.detail ? '<small>' + esc(habit.detail) + '</small>' : '') + '</span><span class="check">' + (complete ? icon('check') : '') + '</span></button><button class="icon-button" data-edit="' + habit.id + '" aria-label="Edit ' + name + '">' + icon('edit') + '</button></div>';
+    return '<div class="habit"><button class="habit-main" data-toggle="' + habit.id + '" aria-pressed="' + complete + '"><span class="tile ' + habit.category + '">' + icon(habit.category) + '</span><span class="habit-text"><strong>' + name + '</strong>' + (habit.detail ? '<small>' + esc(habit.detail) + '</small>' : '') + '</span><span class="check">' + (complete ? icon('blossom') : '') + '</span></button><button class="icon-button" data-edit="' + habit.id + '" aria-label="Edit ' + name + '">' + icon('edit') + '</button></div>';
   }).join('');
 }
 
@@ -85,7 +85,7 @@ function weekGrid(currentWeek, selectedDate) {
     const date = shift(currentWeek, index);
     const {done,total} = stats(date);
     const full = total > 0 && done === total;
-    return '<button class="day" data-day="' + key(date) + '" aria-label="' + longDate(date) + ', ' + done + ' of ' + total + ' complete" aria-pressed="' + (selectedDate && key(date) === key(selectedDate) ? 'true' : 'false') + '"' + (key(date) > key(now) ? ' disabled' : '') + '><span>' + format(date,{weekday:'short'}) + '</span><span class="day-mark ' + (full ? 'full' : done ? 'partial' : '') + '">' + (full ? icon('check') : date.getDate()) + '</span></button>';
+    return '<button class="day" data-day="' + key(date) + '" aria-label="' + longDate(date) + ', ' + done + ' of ' + total + ' complete" aria-pressed="' + (selectedDate && key(date) === key(selectedDate) ? 'true' : 'false') + '"' + (key(date) > key(now) ? ' disabled' : '') + '><span>' + format(date,{weekday:'short'}) + '</span><span class="day-mark ' + (full ? 'full' : done ? 'partial' : '') + '">' + (full ? icon('blossom') : date.getDate()) + '</span></button>';
   }).join('') + '</div>';
 }
 
