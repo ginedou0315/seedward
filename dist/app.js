@@ -5,6 +5,8 @@ const icons = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l2 2m10 10 2 2m0-14-2 2M7 17l-2 2"/>',
   chart: '<path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  dumbbell: '<path d="M8 12h8M4 9H2v6h2m16-6h2v6h-2"/><rect x="4" y="6" width="4" height="12" rx="1"/><rect x="16" y="6" width="4" height="12" rx="1"/>',
+  spark: '<path d="m13 2-8 12h6l-1 8 9-12h-7z"/>',
   blossom: '<path fill="currentColor" stroke="none" d="M12 4a3.2 3.2 0 0 1 3.14 2.58 3.2 3.2 0 0 1 3.68 4.97 3.2 3.2 0 0 1-2.08 5.87 3.2 3.2 0 0 1-5.98 1.98 3.2 3.2 0 0 1-5.02-3.74 3.2 3.2 0 0 1-.04-6.24A3.2 3.2 0 0 1 12 4Z"/><circle cx="12" cy="12" r="2.4" fill="#28533a" stroke="none"/>',
   x: '<path d="m6 6 12 12M18 6 6 18"/>',
   edit: '<path d="m14 6 4 4M4 20l4-.8L20 7l-3-3L5 16z"/>',
@@ -26,6 +28,12 @@ const format = (date, options) => new Intl.DateTimeFormat('en', options).format(
 const longDate = date => format(date, {weekday:'long', month:'long', day:'numeric'});
 const start = date => shift(date, -((date.getDay() + 6) % 7));
 const storage = 'seedward:v1';
+const themeStorage = 'seedward:theme';
+let theme = 'spring';
+try {
+  if (localStorage.getItem(themeStorage) === 'gym') theme = 'gym';
+} catch {}
+const completionIcon = () => icon(theme === 'gym' ? 'dumbbell' : 'blossom');
 let now = new Date();
 let selected = now;
 let week = start(now);
@@ -76,7 +84,7 @@ function habitRows(date) {
   return active.map(habit => {
     const complete = Boolean(habit.done[stamp]);
     const name = esc(habit.name);
-    return '<div class="habit"><button class="habit-main" data-toggle="' + habit.id + '" aria-pressed="' + complete + '"><span class="tile ' + habit.category + '">' + icon(habit.category) + '</span><span class="habit-text"><strong>' + name + '</strong>' + (habit.detail ? '<small>' + esc(habit.detail) + '</small>' : '') + '</span><span class="check">' + (complete ? icon('blossom') : '') + '</span></button><button class="icon-button" data-edit="' + habit.id + '" aria-label="Edit ' + name + '">' + icon('edit') + '</button></div>';
+    return '<div class="habit"><button class="habit-main" data-toggle="' + habit.id + '" aria-pressed="' + complete + '"><span class="tile ' + habit.category + '">' + icon(habit.category) + '</span><span class="habit-text"><strong>' + name + '</strong>' + (habit.detail ? '<small>' + esc(habit.detail) + '</small>' : '') + '</span><span class="check">' + (complete ? completionIcon() : '') + '</span></button><button class="icon-button" data-edit="' + habit.id + '" aria-label="Edit ' + name + '">' + icon('edit') + '</button></div>';
   }).join('');
 }
 
@@ -85,7 +93,7 @@ function weekGrid(currentWeek, selectedDate) {
     const date = shift(currentWeek, index);
     const {done,total} = stats(date);
     const full = total > 0 && done === total;
-    return '<button class="day" data-day="' + key(date) + '" aria-label="' + longDate(date) + ', ' + done + ' of ' + total + ' complete" aria-pressed="' + (selectedDate && key(date) === key(selectedDate) ? 'true' : 'false') + '"' + (key(date) > key(now) ? ' disabled' : '') + '><span>' + format(date,{weekday:'short'}) + '</span><span class="day-mark ' + (full ? 'full' : done ? 'partial' : '') + '">' + (full ? icon('blossom') : date.getDate()) + '</span></button>';
+    return '<button class="day" data-day="' + key(date) + '" aria-label="' + longDate(date) + ', ' + done + ' of ' + total + ' complete" aria-pressed="' + (selectedDate && key(date) === key(selectedDate) ? 'true' : 'false') + '"' + (key(date) > key(now) ? ' disabled' : '') + '><span>' + format(date,{weekday:'short'}) + '</span><span class="day-mark ' + (full ? 'full' : done ? 'partial' : '') + '">' + (full ? completionIcon() : date.getDate()) + '</span></button>';
   }).join('') + '</div>';
 }
 
@@ -94,6 +102,7 @@ function dailyFlower(done, total) {
   const stage = !done ? 'seed' : done === total ? 'bloom' : done === 1 || progress < 0.5 ? 'sprout' : 'bud';
 
   return `<div class="daily-flower" data-stage="${stage}" aria-hidden="true">
+    <span class="gym-progress-icon">${icon('dumbbell')}</span>
     <span class="flower-soil"></span>
     <span class="flower-seed"></span>
     <span class="flower-growth">
@@ -108,6 +117,39 @@ function dailyFlower(done, total) {
   </div>`;
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  $('#theme').value = theme;
+  $('meta[name="theme-color"]').content = theme === 'gym' ? '#151922' : '#f4faeb';
+}
+
+function celebrate(target, finished) {
+  if (!target || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  target.classList.add('completion-pop');
+  target.addEventListener('animationend', () => target.classList.remove('completion-pop'), {once:true});
+  const {left, top, width, height} = target.getBoundingClientRect();
+  const burst = document.createElement('div');
+  burst.className = 'completion-burst';
+  burst.setAttribute('aria-hidden','true');
+  burst.style.left = left + width / 2 + 'px';
+  burst.style.top = top + height / 2 + 'px';
+
+  const count = finished ? 16 : 8;
+  for (let index = 0; index < count; index++) {
+    const piece = document.createElement('span');
+    const angle = index / count * 2 * Math.PI;
+    const distance = (finished ? 74 : 40) + (index % 3) * 12;
+    piece.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+    piece.style.setProperty('--y', Math.sin(angle) * distance - 15 + 'px');
+    piece.style.setProperty('--spin', (index % 2 ? -1 : 1) * (45 + index * 13) + 'deg');
+    piece.innerHTML = icon(theme === 'gym' ? 'spark' : 'blossom');
+    burst.append(piece);
+  }
+  document.body.append(burst);
+  setTimeout(() => burst.remove(), 850);
+}
+
 function render(focus) {
   now = new Date();
   const tab = ['week','garden'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'today';
@@ -116,7 +158,7 @@ function render(focus) {
     else link.removeAttribute('aria-current');
   }
   $('#today-label').textContent = longDate(now);
-  $('#hero-title').innerHTML = {today:'Small steps.<br><em>Deep roots.</em>',week:'Find your<br><em>rhythm.</em>',garden:'See what<br><em>you grow.</em>'}[tab];
+  $('#hero-title').innerHTML = (theme === 'gym' ? {today:'Train your<br><em>routine.</em>',week:'Find your<br><em>rhythm.</em>',garden:'See your<br><em>progress.</em>'} : {today:'Small steps.<br><em>Deep roots.</em>',week:'Find your<br><em>rhythm.</em>',garden:'See what<br><em>you grow.</em>'})[tab];
   $('#hero-text').textContent = {today:'Make time for what matters, one day at a time.',week:'Review your week and fill in a missed check-in.',garden:'Each habit grows as you keep showing up.'}[tab];
   const data = stats(now);
 
@@ -160,6 +202,15 @@ function openEditor(habit) {
 }
 
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon);
+applyTheme();
+$('#theme').addEventListener('change', event => {
+  theme = event.target.value;
+  try {
+    localStorage.setItem(themeStorage, theme);
+  } catch {}
+  applyTheme();
+  render();
+});
 $('#add').addEventListener('click', () => openEditor());
 $('#close').addEventListener('click', () => $('#editor').close());
 $('#habit-name').addEventListener('input', event => event.target.setCustomValidity(''));
@@ -202,7 +253,14 @@ $('#content').addEventListener('click', event => {
     if (habit.done[stamp]) delete habit.done[stamp];
     else habit.done[stamp] = true;
     if (save()) notify(habit.done[stamp] ? 'Checked in.' : 'Check-in undone.');
-    render('[data-toggle="' + toggle + '"]');
+    const focus = '[data-toggle="' + toggle + '"]';
+    render(focus);
+    if (habit.done[stamp]) {
+      const {done,total} = stats(date);
+      const finished = total > 0 && done === total;
+      celebrate($(focus + ' .check'), finished);
+      $('.daily-flower')?.classList.add('progress-pop');
+    }
   } else if (edit) {
     openEditor(habits.find(item => item.id === edit));
   } else if (day) {

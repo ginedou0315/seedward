@@ -172,3 +172,134 @@
   background: var(--plant-medallion);
   color: var(--plant-accent);
 }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#theme {
+  width: auto;
+  min-width: 86px;
+  padding-right: 29px;
+  border-color: var(--line);
+  font-size: 14px;
+  font-weight: 700;
+}
+.gym-progress-icon { display: none; }
+.completion-pop,
+.progress-pop {
+  animation: completion-pop 420ms cubic-bezier(.2,.65,.33,1);
+}
+.completion-burst {
+  position: fixed;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.completion-burst > span {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  color: #e65d91;
+  animation: completion-scatter 780ms cubic-bezier(.13,.62,.34,1) both;
+}
+.completion-burst > span:nth-child(3n + 2) { color: #e7a731; }
+.completion-burst > span:nth-child(3n + 3) { color: #9173d5; }
+.completion-burst .icon { width: 16px; height: 16px; }
+@keyframes completion-pop {
+  0%, 100% { scale: 1; }
+  45% { scale: 1.2; }
+}
+@keyframes completion-scatter {
+  0% { transform: scale(.3); opacity: 0; }
+  16% { opacity: 1; }
+  100% { transform: translate(var(--x),var(--y)) rotate(var(--spin)) scale(.65); opacity: 0; }
+}
+@media (max-width: 900px) {
+  .nav { flex-wrap: wrap; }
+  .nav nav { order: 3; justify-content: center; width: 100%; }
+}
+@media (max-width: 370px) {
+  .nav-actions { gap: 5px; }
+  .brand { font-size: 24px; }
+  #add { padding-inline: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .completion-pop, .progress-pop { animation: none; }
+  .completion-burst { display: none; }
+}
+
+:root[data-theme="gym"] {
+  color-scheme: dark;
+  --paper: #151922;
+  --white: #202632;
+  --ink: #f8f6f0;
+  --muted: #bcc6d4;
+  --green: #ffc46b;
+  --line: #414c5c;
+}
+[data-theme="gym"] body {
+  background: radial-gradient(ellipse at top right,#302544,transparent 46%),var(--paper);
+}
+[data-theme="gym"] .top { background: #1b202b; }
+[data-theme="gym"] .period { color: #ffc46b; }
+[data-theme="gym"] .hero {
+  background-color: #161b25;
+  background-image: linear-gradient(90deg,#161b25 2%,#161b25ed 24%,#161b2560 59%,transparent 84%),url(gym.webp);
+  border-color: #515369;
+}
+[data-theme="gym"] .hero h1 em { color: #ffc46b; }
+[data-theme="gym"] .hero p { color: #e6e1ee; }
+[data-theme="gym"] .primary { background: #ffc46b; color: #25202d; }
+[data-theme="gym"] .primary:hover { background: #ffda98; }
+[data-theme="gym"] nav a:hover,
+[data-theme="gym"] nav a[aria-current],
+[data-theme="gym"] .count { background: #383044; }
+[data-theme="gym"] .progress-card {
+  background: linear-gradient(115deg,#232937,#332b43);
+  border-color: #5a5268;
+}
+[data-theme="gym"] .daily-flower {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 65% 20%,#55506c,#262b3a 75%);
+  color: #d4c9e8;
+}
+[data-theme="gym"] .daily-flower[data-stage="bloom"] {
+  background: radial-gradient(circle at 65% 20%,#745544,#332a39 75%);
+  color: #ffc46b;
+}
+[data-theme="gym"] .daily-flower > :not(.gym-progress-icon) { display: none; }
+[data-theme="gym"] .gym-progress-icon { display: grid; place-items: center; }
+[data-theme="gym"] .gym-progress-icon .icon { width: 52px; height: 52px; }
+[data-theme="gym"] .tile { background: #303e4c; color: #acd8ee; }
+[data-theme="gym"] .tile.shoe { background: #473441; color: #ffccae; }
+[data-theme="gym"] .tile.book { background: #3e3554; color: #e8d1ff; }
+[data-theme="gym"] .tile.moon { background: #383954; color: #d9dafa; }
+[data-theme="gym"] .habit:has(.habit-main[aria-pressed="true"]) {
+  background: #2d2b3a;
+  border-color: #63546a;
+}
+[data-theme="gym"] .habit-main[aria-pressed="true"] .check,
+[data-theme="gym"] .day-mark.full { color: #282230; }
+[data-theme="gym"] .week-grid { --day-selection: #3c344a; }
+[data-theme="gym"] .day-mark:not(.full) { background: #303949; color: #dfe8f1; }
+[data-theme="gym"] .day-mark.partial { background: #57405d; color: #f6d1f7; }
+[data-theme="gym"] .icon-button:hover { background: #3c344a; }
+[data-theme="gym"] .plant {
+  --bed: #2e3544;
+  --plant-medallion: #43465b;
+  --plant-accent: #ebe5f7;
+}
+[data-theme="gym"] .plant:nth-child(even) {
+  --bed: #352d43;
+  --plant-medallion: #493858;
+  --plant-accent: #ffdaad;
+}
+[data-theme="gym"] .danger { color: #ffabae; }
+[data-theme="gym"] #notice { color: #282230; }
+[data-theme="gym"] .completion-burst > span { color: #ffbb63; }
+[data-theme="gym"] .completion-burst > span:nth-child(even) { color: #c7a7f4; }
