@@ -303,3 +303,69 @@
 [data-theme="gym"] #notice { color: #282230; }
 [data-theme="gym"] .completion-burst > span { color: #ffbb63; }
 [data-theme="gym"] .completion-burst > span:nth-child(even) { color: #c7a7f4; }
+
+.day-celebration {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background: #193e2d24;
+  animation: celebration-overlay 2200ms ease both;
+}
+.day-celebration-card {
+  position: relative;
+  top: 33px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 210px;
+  padding: 25px 30px;
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  background: var(--white);
+  box-shadow: 0 14px 65px #182a2b47;
+  animation: celebration-arrive 520ms cubic-bezier(.18,.82,.22,1) both;
+}
+.day-celebration-card strong {
+  color: var(--green);
+  font: 600 48px/1 var(--serif);
+}
+.day-celebration-card > span {
+  color: var(--muted);
+  font-weight: 700;
+}
+.day-celebration-burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 1;
+}
+.day-celebration-burst > span {
+  animation: celebration-petal 1500ms cubic-bezier(.13,.62,.34,1) calc(210ms + var(--delay)) both;
+}
+:root:not([data-theme="gym"]) .day-celebration-burst > span {
+  width: 11px;
+  height: 17px;
+  border-radius: 85% 25% 70% 40%;
+  background: currentColor;
+}
+@keyframes celebration-overlay {
+  0%, 100% { opacity: 0; }
+  12%, 78% { opacity: 1; }
+}
+@keyframes celebration-arrive {
+  0% { transform: translateY(22px) scale(.38); }
+  68% { transform: translateY(-4px) scale(1.12); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes celebration-petal {
+  0% { transform: scale(.2); opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translate(var(--x),var(--y)) rotate(var(--spin)) scale(.65); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-celebration { display: none; }
+}

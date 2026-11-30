@@ -123,7 +123,21 @@ function applyTheme() {
   $('meta[name="theme-color"]').content = theme === 'gym' ? '#151922' : '#f4faeb';
 }
 
-function celebrate(target, finished) {
+function addParticles(container, count, radius, iconName) {
+  for (let index = 0; index < count; index++) {
+    const piece = document.createElement('span');
+    const angle = index / count * 2 * Math.PI;
+    const distance = radius * (0.65 + (index % 4) * 0.15);
+    piece.style.setProperty('--x', Math.cos(angle) * distance + 'px');
+    piece.style.setProperty('--y', Math.sin(angle) * distance - 15 + 'px');
+    piece.style.setProperty('--spin', (index % 2 ? -1 : 1) * (45 + index * 13) + 'deg');
+    piece.style.setProperty('--delay', (index % 5) * 30 + 'ms');
+    if (iconName) piece.innerHTML = icon(iconName);
+    container.append(piece);
+  }
+}
+
+function celebrate(target) {
   if (!target || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
   target.classList.add('completion-pop');
@@ -134,20 +148,28 @@ function celebrate(target, finished) {
   burst.setAttribute('aria-hidden','true');
   burst.style.left = left + width / 2 + 'px';
   burst.style.top = top + height / 2 + 'px';
-
-  const count = finished ? 16 : 8;
-  for (let index = 0; index < count; index++) {
-    const piece = document.createElement('span');
-    const angle = index / count * 2 * Math.PI;
-    const distance = (finished ? 74 : 40) + (index % 3) * 12;
-    piece.style.setProperty('--x', Math.cos(angle) * distance + 'px');
-    piece.style.setProperty('--y', Math.sin(angle) * distance - 15 + 'px');
-    piece.style.setProperty('--spin', (index % 2 ? -1 : 1) * (45 + index * 13) + 'deg');
-    piece.innerHTML = icon(theme === 'gym' ? 'spark' : 'blossom');
-    burst.append(piece);
-  }
+  addParticles(burst, 8, 56, theme === 'gym' ? 'spark' : 'blossom');
   document.body.append(burst);
   setTimeout(() => burst.remove(), 850);
+}
+
+function celebrateDay(done, total) {
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+
+  $('.day-celebration')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'day-celebration';
+  overlay.setAttribute('aria-hidden','true');
+  overlay.innerHTML = `<div class="day-celebration-burst completion-burst"></div>
+    <div class="day-celebration-card">
+      ${dailyFlower(done, total)}
+      <strong>100%</strong>
+      <span>Day complete</span>
+    </div>`;
+  const radius = Math.min(window.innerWidth, window.innerHeight) * 0.43;
+  addParticles(overlay.firstElementChild, 26, radius, theme === 'gym' ? 'spark' : '');
+  document.body.append(overlay);
+  setTimeout(() => overlay.remove(), 2300);
 }
 
 function render(focus) {
@@ -204,6 +226,7 @@ function openEditor(habit) {
 for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML = icon(node.dataset.icon);
 applyTheme();
 $('#theme').addEventListener('change', event => {
+  $('.day-celebration')?.remove();
   theme = event.target.value;
   try {
     localStorage.setItem(themeStorage, theme);
@@ -250,16 +273,23 @@ $('#content').addEventListener('click', event => {
     const habit = habits.find(item => item.id === toggle);
     const date = location.hash === '#week' ? selected : new Date();
     const stamp = key(date);
-    if (habit.done[stamp]) delete habit.done[stamp];
-    else habit.done[stamp] = true;
-    if (save()) notify(habit.done[stamp] ? 'Checked in.' : 'Check-in undone.');
+    const completed = !habit.done[stamp];
+    if (completed) habit.done[stamp] = true;
+    else delete habit.done[stamp];
+
+    const today = stamp === key(new Date());
+    const {done,total} = stats(date);
+    const finishedToday = completed && today && done === total;
+    if (save()) notify(finishedToday ? 'Every habit checked off.' : completed ? 'Checked in.' : 'Check-in undone.');
     const focus = '[data-toggle="' + toggle + '"]';
     render(focus);
-    if (habit.done[stamp]) {
-      const {done,total} = stats(date);
-      const finished = total > 0 && done === total;
-      celebrate($(focus + ' .check'), finished);
-      $('.daily-flower')?.classList.add('progress-pop');
+    if (finishedToday) {
+      celebrateDay(done,total);
+    } else if (completed) {
+      celebrate($(focus + ' .check'));
+      $('#content .daily-flower')?.classList.add('progress-pop');
+    } else if (today) {
+      $('.day-celebration')?.remove();
     }
   } else if (edit) {
     openEditor(habits.find(item => item.id === edit));
